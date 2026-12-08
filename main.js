@@ -1,77 +1,94 @@
-const boardCanvas = document.querySelector(".tablero")
-const drawContext = boardCanvas.getContext("2d")
 
-const TILE_SIZE = 100
+const gameBoard = document.querySelector('.gameBoard')
+const gameBoardContext = gameBoard.getContext('2d')
+const playerLives = document.querySelector('.playerLives')
 
-let minerPositionX = 0
-let minerPositionY = 0
-let minerDirection = "right"
-let currentFrame = 0
+const miner = {
+  positionX: 700,
+  positionY: 550,
+  width: 50,
+  height: 30,
+  lives: 3,
+  direction: 'up'
+}
 
-const rockImage = new Image()
-rockImage.src = "assets/piedras.jpeg"
+const backgroundImage = new Image()
+backgroundImage.src = './assets/fondo_juego.jpeg'
 
 const minerImages = {
-  up: [new Image(), new Image()],
-  down: [new Image(), new Image()],
-  left: [new Image(), new Image()],
-  right: [new Image(), new Image()]
+  up: new Image(),
+  down: new Image(),
+  left: new Image(),
+  right: new Image()
 }
 
-minerImages.up[0].src = "assets/miner-up-1.png"
-minerImages.up[1].src = "assets/miner-up-2.png"
-minerImages.down[0].src = "assets/miner-down-1.png"
-minerImages.down[1].src = "assets/miner-down-2.png"
-minerImages.left[0].src = "assets/miner-left-1.png"
-minerImages.left[1].src = "assets/miner-left-2.png"
-minerImages.right[0].src = "assets/miner-right-1.png"
-minerImages.right[1].src = "assets/miner-right-2.png"
+minerImages.up.src = './assets/miner-up-1.png'
+minerImages.down.src = './assets/miner-down-1.png'
+minerImages.left.src = './assets/miner-left-1.png'
+minerImages.right.src = './assets/miner-right-1.png'
 
-function initBoard() {
-  for (let posY = 0; posY < boardCanvas.height; posY += TILE_SIZE) {
-    for (let posX = 0; posX < boardCanvas.width; posX += TILE_SIZE) {
-      drawContext.drawImage(rockImage, posX, posY, TILE_SIZE, TILE_SIZE)
-    }
-  }
-
-  drawContext.clearRect(minerPositionX, minerPositionY, TILE_SIZE, TILE_SIZE)
-  drawContext.drawImage(minerImages[minerDirection][currentFrame], minerPositionX, minerPositionY, TILE_SIZE, TILE_SIZE)
+function updatePlayerLives() {
+  playerLives.textContent = `VIDAS: ${miner.lives}`
 }
 
-function moveMiner(event) {
-  const pressedKey = event.key
-  let hasMoved = false
+function drawMiner() {
+  const minerImage = minerImages[miner.direction]
 
-  drawContext.clearRect(minerPositionX, minerPositionY, TILE_SIZE, TILE_SIZE)
-
-  if (pressedKey === "ArrowRight" && minerPositionX + TILE_SIZE * 2 <= boardCanvas.width) {
-    minerPositionX += TILE_SIZE
-    minerDirection = "right"
-    hasMoved = true
+  if (minerImage.complete && minerImage.naturalWidth > 0) {
+    gameBoardContext.drawImage(
+      minerImage,
+      miner.positionX,
+      miner.positionY,
+      miner.width,
+      miner.height
+    )
   }
-  if (pressedKey === "ArrowLeft" && minerPositionX - TILE_SIZE >= 0) {
-    minerPositionX -= TILE_SIZE
-    minerDirection = "left"
-    hasMoved = true
-  }
-  if (pressedKey === "ArrowDown" && minerPositionY + TILE_SIZE * 2 <= boardCanvas.height) {
-    minerPositionY += TILE_SIZE
-    minerDirection = "down"
-    hasMoved = true
-  }
-  if (pressedKey === "ArrowUp" && minerPositionY - TILE_SIZE >= 0) {
-    minerPositionY -= TILE_SIZE
-    minerDirection = "up"
-    hasMoved = true
-  }
-
-  if (hasMoved) {
-    currentFrame = currentFrame === 0 ? 1 : 0
-  }
-
-  drawContext.clearRect(minerPositionX, minerPositionY, TILE_SIZE, TILE_SIZE)
-  drawContext.drawImage(minerImages[minerDirection][currentFrame], minerPositionX, minerPositionY, TILE_SIZE, TILE_SIZE)
 }
 
-rockImage.onload = initBoard
-document.addEventListener("keydown", moveMiner)
+function drawGame() {
+  gameBoardContext.clearRect(
+    0,
+    0,
+    gameBoard.width,
+    gameBoard.height
+  )
+
+  if (backgroundImage.complete && backgroundImage.naturalWidth > 0) {
+    gameBoardContext.drawImage(
+      backgroundImage,
+      0,
+      0,
+      gameBoard.width,
+      gameBoard.height
+    )
+  }
+
+  drawMiner()
+
+  requestAnimationFrame(drawGame)
+}
+
+document.addEventListener('keydown', function (event) {
+  if (event.key === 'ArrowUp' && miner.positionY - 50 >= 0) {
+    miner.positionY -= 50
+    miner.direction = 'up'
+  }
+
+  if (event.key === 'ArrowDown' && miner.positionY + miner.height + 50 <= gameBoard.height) {
+    miner.positionY += 50
+    miner.direction = 'down'
+  }
+
+  if (event.key === 'ArrowRight' && miner.positionX + miner.width + 50 <= gameBoard.width) {
+    miner.positionX += 50
+    miner.direction = 'right'
+  }
+
+  if (event.key === 'ArrowLeft' && miner.positionX - 50 >= 0) {
+    miner.positionX -= 50
+    miner.direction = 'left'
+  }
+})
+
+updatePlayerLives()
+drawGame()
