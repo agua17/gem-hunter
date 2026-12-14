@@ -1,23 +1,50 @@
-.game {
-  position: relative;
-  width: 1730px;
-  margin: 68px auto 0;
+* {
+  box-sizing: border-box;
 }
 
+body {
+  margin: 0;
+  padding: 20px;
+  overflow: hidden;
+  background: #17212b;
+  font-family: 'VT323', monospace;
+}
+
+.gameContainer {
+  width: 100%;
+  max-width: 1430px;
+  margin: 20px auto;
+}
+
+.diamondCounter {
+  display: inline-block;
+  margin-left: 42%;
+  margin-bottom: 10px;
+  padding: 4px 10px;
+  color: #55eaff;
+  font-size: 18px;
+  background: #102b38;
+  border: 2px solid #55eaff;
+  border-radius: 8px;
+  text-shadow: 0 0 6px #00d9ff;
+}
 
 .playerLives {
-  position: fixed;
-  top: 15px;
-  z-index: 1;
-  color: #faf7f7;
-  font-family: "VT323", monospace;
-  font-size: 25px;
-  right: 35px;
-  text-align: center;
+  float: right;
+  margin-bottom: 10px;
+  padding: 4px 8px;
+  color: #ff6464;
+  font-size: 18px;
+  background: #351820;
+  border: 2px solid #ff6464;
+  border-radius: 8px;
+  text-shadow: 0 0 6px #ff3333;
 }
 
-.gameInterface,
 .gameBoard {
   display: block;
-  overflow: hidden;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  border-radius: 8px;
 }
